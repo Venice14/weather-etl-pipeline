@@ -25,3 +25,5 @@ jobs:
 
       - name: Run Star Schema & Data Quality Tests
         run: python model_star_schema.py
+
+# Ready
