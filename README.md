@@ -1,16 +1,17 @@
-# Guinobatan Weather Batch ETL & Star Schema Pipeline
+# Philippine Multi-City Weather ETL & Star Schema Pipeline
 
-An end-to-end local data engineering pipeline built in Python and SQLite. It extracts live 7-day hourly weather forecasts from the Open-Meteo API, cleans and validates the records, models them into a Star Schema, and generates an analytics-ready daily summary mart.
+An automated end-to-end data engineering pipeline built in Python, SQLite, and GitHub Actions. It extracts live 7-day hourly weather forecasts for Guinobatan, Legazpi, and Manila from the Open-Meteo API, performs idempotent upserts, models a Star Schema, and runs automated data quality checks daily.
 
 ## Architecture & Pipeline Flow
-1. **Extract (`pipeline.py`):** Fetches live hourly temperature and wind speed forecasts via REST API (`requests`).
-2. **Transform & Load (`pipeline.py`):** Uses `pandas` to drop missing values, attach UTC extraction audit timestamps, and load raw records into SQLite (`weather.db`).
-3. **Data Modeling (`model_star_schema.py`):** Transforms flat raw records into a Star Schema (`dim_locations` and `fact_weather_hourly`) and aggregates daily metrics into `mart_daily_weather`.
-4. **Data Quality Testing (`model_star_schema.py`):** Runs automated assertions to verify zero `NULL` values exist in the final analytics mart.
+1. **Multi-City Extract & Idempotent Load (pipeline.py):** Fetches hourly temperature and wind speed forecasts for 3 Philippine cities via REST API (
+equests), cleans records with pandas, and executes INSERT OR REPLACE upserts into SQLite (weather.db) using a composite primary key (location_id, orecast_time).
+2. **Star Schema Modeling (model_star_schema.py):** Transforms flat records into dim_locations and act_weather_hourly, and generates an analytics-ready daily comparison mart (mart_daily_weather).
+3. **Automated Data Quality Checks (model_star_schema.py):** Asserts zero NULL values and verifies expected city counts on every run.
+4. **Cloud Orchestration (.github/workflows/daily_etl.yml):** Scheduled via GitHub Actions to run automatically every day at 00:00 UTC (8:00 AM PHT).
 
-## How to Run
-```bash
+## How to Run Locally
+`ash
 pip install requests pandas
 python pipeline.py
 python model_star_schema.py
-```
+`
